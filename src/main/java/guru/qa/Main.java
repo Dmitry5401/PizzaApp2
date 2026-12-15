@@ -1,17 +1,54 @@
 package guru.qa;
 
+import java.util.*;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+        Map<String, String> users = Map.of(
+            "dima", "123",
+            "elena", "321");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+        Map<String, Integer> menu = Map.of(
+            "peperoni", 850,
+            "margarita", 600);
+
+        Map<String, List<String>> orders = new HashMap<>();
+
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Username:");
+        String username = sc.nextLine();
+
+        System.out.println("Password:");
+        String password = sc.nextLine();
+        List<String> userOrder = new ArrayList<>();
+        if (!Objects.equals(password, users.get(username))) {
+            System.out.println("Bad credentials");
         }
+
+        menu.forEach((k, v) -> System.out.println(k + ", price; " + v));
+
+        boolean orderDone = false;
+        int orderPrice = 0;
+
+        while (!orderDone) {
+            System.out.println("Pick pizza:");
+            String pizzaName = sc.nextLine();
+            Integer priceFromMenu = menu.get(pizzaName);
+            if (priceFromMenu == null) {
+                System.out.println("Pizza with name: " + pizzaName + "not found");
+            } else {
+                orderPrice = orderPrice + priceFromMenu;
+                userOrder.add(pizzaName);
+                System.out.println("Would you like to continue: y/n");
+                if ("n".equals(sc.nextLine())) {
+                    orderDone = true;
+                }
+            }
+        }
+        orders.put(username, userOrder);
+        System.out.println("Please pay for delivery: " + orderPrice);
+        System.out.println(username + " orders: " + orders.get(username));
     }
 }
