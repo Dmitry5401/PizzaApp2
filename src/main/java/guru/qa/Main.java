@@ -1,14 +1,9 @@
 package guru.qa;
 
-import guru.qa.model.Pizza;
 import guru.qa.model.User;
 import guru.qa.model.UserOrder;
 import guru.qa.repository.*;
-import guru.qa.view.PizzaConsoleUi;
-import guru.qa.view.PizzaUi;
-
-import java.util.Objects;
-import java.util.Optional;
+import guru.qa.view.*;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -19,41 +14,27 @@ public class Main {
         MenuRepository menuRepository = new InMemoryMenuRepository();
         OrderRepository orderRepository = new InMemoryOrderRepository();
 
-        PizzaUi pizzaUi = new PizzaConsoleUi();
+        //PizzaUi pizzaUi = new PizzaConsoleUi();
+        PizzaUi pizzaUi = new PizzaSwingUi();
 
-        String username = pizzaUi.askUsername();
-        String password = pizzaUi.askPassword();
+        LoginUI loginUI = new LoginUiImpli(
+            userRepository,
+            pizzaUi
+        );
 
-        Optional<User> userByName = userRepository.findByUsername(username);
-        User user = null;
-        if (userByName.isEmpty() || !Objects.equals(userByName.get().getPassword(), password)) {
-            pizzaUi.showError("Bad credentials :");
-        } else {
-            user = userByName.get();
-        }
+        MenuUi menuUi = new MenuUiImpl(
+            menuRepository,
+            orderRepository,
+            pizzaUi
+        );
 
-        pizzaUi.printMenu(menuRepository.allMenu());
+        CartUi cartUi = new CartUiImpl(
+            orderRepository,
+            pizzaUi
+        );
 
-        boolean orderDone = false;
-        int orderPrice = 0;
-        UserOrder userOrder = new UserOrder(user);
-
-        while (!orderDone) {
-            String pizzaName = pizzaUi.askPickPizza();
-            Optional<Pizza> pizzaByName = menuRepository.findByName(pizzaName);
-            if (pizzaByName.isEmpty()) {
-                pizzaUi.showError("Pizza with name: " + pizzaName + " not found");
-            } else {
-                orderPrice = orderPrice + pizzaByName.get().getPrice();
-                userOrder.getPizzas().add(pizzaByName.get());
-                if (!pizzaUi.isContinue()) {
-                    orderDone = true;
-                }
-            }
-        }
-        orderRepository.saveOrder(userOrder);
-
-        pizzaUi.printOrderPrice(orderPrice);
-        pizzaUi.printOrders(orderRepository.findOrdersByUser(user).get());
+        User user = loginUI.doLogin();
+        UserOrder order = menuUi.doOrder(user);
+        cartUi.printSummary(order);
     }
 }

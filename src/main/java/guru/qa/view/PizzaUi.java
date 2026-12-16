@@ -15,7 +15,7 @@ public interface PizzaUi {
 
     void printMenu(List<Pizza> menu);
 
-    String askPickPizza();
+    String pickPizza();
 
     boolean isContinue();
 

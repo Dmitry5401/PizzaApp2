@@ -34,7 +34,7 @@ public class PizzaConsoleUi implements PizzaUi {
     }
 
     @Override
-    public String askPickPizza() {
+    public String pickPizza() {
         System.out.println("Pick pizza from menu: ");
         return sc.nextLine();
     }
